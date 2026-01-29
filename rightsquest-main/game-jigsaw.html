@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RightsQuest - Jigsaw Puzzles</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .header {
+            text-align: center;
+            padding: 80px 20px;
+            background: #f4e1f0;
+            color: #d81b60;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 5em;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 2em;
+            margin: 15px 0;
+        }
+
+        .game-container {
+            max-width: 800px;
+            margin: 20px auto;
+            text-align: center;
+        }
+
+        .puzzle-board {
+            display: grid;
+            gap: 2px;
+            margin: 40px auto;
+            border: 6px solid #d81b60;
+            background: #fff;
+            width: 600px;
+            height: 600px;
+        }
+
+        .tile {
+            background-size: 600px 600px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #ccc;
+        }
+
+        .tile:hover {
+            z-index: 10;
+            transform: scale(0.98);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+            border-color: #ff4081;
+        }
+
+        .tile.selected {
+            border: 4px solid #00e5ff;
+            transform: scale(0.95);
+            z-index: 20;
+        }
+
+        .controls {
+            margin: 30px 0;
+            padding: 30px;
+            background: #fce4ec;
+            border-radius: 20px;
+        }
+
+        .timer-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #d81b60;
+            margin: 20px 0;
+        }
+
+        #setup-screen {
+            display: block;
+        }
+
+        #game-screen {
+            display: none;
+        }
+
+        #level-header {
+            color: #880e4f;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <h1>Rights Jigsaw</h1>
+        <p>Solve the puzzles to reveal the rights!</p>
+    </header>
+
+    <div class="game-container">
+        <!-- Setup Screen -->
+        <div id="setup-screen">
+            <h2 style="font-size: 3em;">Game Setup</h2>
+            <p style="font-size: 2em;">You have 10 puzzles to solve.</p>
+            <label for="timeInput" style="font-size: 2em;">Time Limit per Puzzle (seconds):</label><br>
+            <input type="number" id="timeInput" value="60" min="10" max="300"
+                style="padding:20px; font-size:2em; width:150px; text-align:center; margin:20px;">
+            <br><br>
+            <button class="btn" onclick="startGame()" style="font-size: 2em; padding: 20px 40px;">Start Game</button>
+            <br><br>
+            <a href="games.html" style="color:#555; font-size: 1.5em;">Back to Games Menu</a>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen">
+            <h2 id="level-display" style="font-size: 3em;">Level 1/10</h2>
+            <h3 id="puzzle-title" style="font-size: 2.5em;">Right to Education</h3>
+
+            <div class="controls">
+                <div class="timer-display">Time: <span id="timer">--</span>s</div>
+                <button class="btn" id="skip-btn" onclick="skipLevel()" style="background:#ff9800;">Skip Puzzle</button>
+                <button class="btn" id="next-btn" onclick="nextLevel()" style="background:#4caf50; display:none;">Next
+                    Puzzle &rarr;</button>
+            </div>
+
+            <div class="puzzle-board" id="board"></div>
+            <p id="message" style="font-weight:bold; height:20px;"></p>
+        </div>
+
+        <!-- Completion Screen -->
+        <div id="end-screen" class="hidden">
+            <h2>All Puzzles Completed!</h2>
+            <p>Great job exploring your rights!</p>
+            <button class="btn" onclick="location.reload()">Play Again</button>
+            <button class="btn" onclick="location.href='games.html'">Back to Menu</button>
+        </div>
+    </div>
+
+    <script>
+        const images = [
+            { src: 'education2.jpg', title: 'Right to Education (Easy)', rows: 2 },
+            { src: 'education2.jpg', title: 'Right to Education (Hard)', rows: 3 },
+            { src: 'play.jpg', title: 'Right to Play (Easy)', rows: 2 },
+            { src: 'play.jpg', title: 'Right to Play (Hard)', rows: 3 },
+            { src: 'privacy1.jpg', title: 'Right to Privacy (Easy)', rows: 2 },
+            { src: 'privacy1.jpg', title: 'Right to Privacy (Hard)', rows: 3 },
+            { src: 'expression.jpg', title: 'Right to Expression (Easy)', rows: 2 },
+            { src: 'expression.jpg', title: 'Right to Expression (Hard)', rows: 3 },
+            { src: 'health.jpg', title: 'Right to Health (Easy)', rows: 2 },
+            { src: 'health.jpg', title: 'Right to Health (Hard)', rows: 3 }
+        ];
+
+        let currentLevel = 0;
+        let timeLimit = 60;
+        let timerInterval;
+        let timeLeft;
+        let selectedTile = null;
+        let tiles = []; // Array of tile objects {currentPos, correctPos, element}
+        let isGameActive = false;
+
+        function startGame() {
+            const input = document.getElementById('timeInput').value;
+            timeLimit = parseInt(input) || 60;
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            loadLevel(0);
+        }
+
+        function loadLevel(levelIndex) {
+            if (levelIndex >= images.length) {
+                showEndScreen();
+                return;
+            }
+
+            currentLevel = levelIndex;
+            const levelData = images[levelIndex];
+            const gridSize = levelData.rows; // 2 or 3
+
+            // UI Updates
+            document.getElementById('level-display').textContent = `Level ${currentLevel + 1}/10`;
+            document.getElementById('puzzle-title').textContent = levelData.title;
+            document.getElementById('message').textContent = "Click two tiles to swap them!";
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('skip-btn').style.display = 'inline-block';
+
+            // Build Board
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            board.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+
+            tiles = [];
+            let tempTiles = [];
+
+            // Create Tile Data
+            for (let i = 0; i < gridSize * gridSize; i++) {
+                const row = Math.floor(i / gridSize);
+                const col = i % gridSize;
+
+                // Calculate background position
+                // Check board size (400px). Percentage is better.
+                // For 2x2: 0% 0%, 100% 0%, 0% 100%, 100% 100%
+                // For 3x3: 0 0, 50 0, 100 0... 
+                const x = (col / (gridSize - 1)) * 100;
+                const y = (row / (gridSize - 1)) * 100;
+
+                tempTiles.push({
+                    correctPos: i,
+                    bgPos: `${x}% ${y}%`,
+                    id: i
+                });
+            }
+
+            // Shuffle
+            shuffleArray(tempTiles);
+
+            // Render Tiles
+            tempTiles.forEach((tileData, index) => {
+                const div = document.createElement('div');
+                div.className = 'tile';
+                div.style.backgroundImage = `url('${levelData.src}')`;
+                div.style.backgroundPosition = tileData.bgPos;
+                div.dataset.index = index; // Current position index in DOM/grid
+                div.onclick = () => onTileClick(div, index);
+
+                board.appendChild(div);
+
+                // Keep track
+                tiles.push({
+                    element: div,
+                    correctId: tileData.id // The ID that belongs here
+                });
+            });
+
+            // Start Timer
+            startTimer();
+            isGameActive = true;
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function onTileClick(element, index) {
+            if (!isGameActive) return;
+
+            if (selectedTile) {
+                // Swap logic
+                swapTiles(selectedTile.element, element);
+
+                // Deselect
+                selectedTile.element.classList.remove('selected');
+                selectedTile = null;
+
+                checkWin();
+            } else {
+                // Select first tile
+                selectedTile = { element, index };
+                element.classList.add('selected');
+            }
+        }
+
+        function swapTiles(tile1, tile2) {
+            // Swap background positions (visual) and data (logical)
+            const tempBg = tile1.style.backgroundPosition;
+            tile1.style.backgroundPosition = tile2.style.backgroundPosition;
+            tile2.style.backgroundPosition = tempBg;
+
+            // We need to track 'correctId' associated with visual content.
+            // But my shuffling logic above was:
+            // tiles[] array creates the DOM order 0..N
+            // inside each tiles[i] we stored the incorrect ID? 
+            // Actually swapping styles is the easiest visual way, but verifying correctness requires
+            // knowing which 'part' of the image is at which DOM index.
+
+            // Retrying logic: 
+            // We attached visual style to the DOM element. 
+            // To check if solved, we need to know if the image part at index 0 is truly part 0.
+
+            // Let's store the 'partID' on the element itself for easy checking.
+        }
+
+        // Re-implementing logic for easier swapping/checking
+        function loadLevelRefined(levelIndex) {
+            if (levelIndex >= images.length) {
+                showEndScreen();
+                return;
+            }
+
+            currentLevel = levelIndex;
+            const levelData = images[levelIndex];
+            const gridSize = levelData.rows;
+
+            document.getElementById('level-display').textContent = `Level ${currentLevel + 1}/10`;
+            document.getElementById('puzzle-title').textContent = levelData.title;
+            document.getElementById('message').textContent = "Click two tiles to swap them!";
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('skip-btn').style.display = 'inline-block';
+
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            board.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+
+            // Generate pieces
+            let pieces = [];
+            for (let i = 0; i < gridSize * gridSize; i++) {
+                const row = Math.floor(i / gridSize);
+                const col = i % gridSize;
+                const x = (gridSize > 1) ? (col / (gridSize - 1)) * 100 : 0;
+                const y = (gridSize > 1) ? (row / (gridSize - 1)) * 100 : 0;
+
+                pieces.push({
+                    id: i,
+                    bgPos: `${x}% ${y}%`
+                });
+            }
+
+            // Shuffle pieces
+            shuffleArray(pieces);
+
+            // Create DOM elements
+            // We give them IDs 0..N based on current position
+            // But we store 'data-correct-id' to check if they are in right place
+            pieces.forEach((p, index) => {
+                const div = document.createElement('div');
+                div.className = 'tile';
+                div.style.backgroundImage = `url('${levelData.src}')`;
+                div.style.backgroundPosition = p.bgPos;
+                div.dataset.currentPos = index;
+                div.dataset.correctId = p.id; // The ID this piece SHOULD be at
+
+                div.onclick = function () { handleTileClick(this); };
+                board.appendChild(div);
+            });
+
+            startTimer();
+            isGameActive = true;
+        }
+
+        // Overwrite standard load with refined
+        loadLevel = loadLevelRefined;
+
+        function handleTileClick(tile) {
+            if (!isGameActive) return;
+
+            if (selectedTile) {
+                // Swap visuals and data
+                const tempBg = selectedTile.style.backgroundPosition;
+                selectedTile.style.backgroundPosition = tile.style.backgroundPosition;
+                tile.style.backgroundPosition = tempBg;
+
+                const tempId = selectedTile.dataset.correctId;
+                selectedTile.dataset.correctId = tile.dataset.correctId;
+                tile.dataset.correctId = tempId;
+
+                selectedTile.classList.remove('selected');
+                selectedTile = null;
+
+                checkWinCondition();
+            } else {
+                selectedTile = tile;
+                tile.classList.add('selected');
+            }
+        }
+
+        function checkWinCondition() {
+            const tilesDOM = document.querySelectorAll('.tile');
+            let isWin = true;
+            tilesDOM.forEach((t, i) => {
+                if (parseInt(t.dataset.correctId) !== i) isWin = false;
+            });
+
+            if (isWin) {
+                isGameActive = false;
+                clearInterval(timerInterval);
+                document.getElementById('message').textContent = "Puzzle Solved!";
+                document.getElementById('message').style.color = "green";
+                document.getElementById('next-btn').style.display = 'inline-block';
+                document.getElementById('skip-btn').style.display = 'none';
+
+                // Highlight success
+                document.getElementById('board').style.borderColor = "#4caf50";
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = timeLimit;
+            document.getElementById('timer').textContent = timeLeft;
+            document.getElementById('board').style.borderColor = "#d81b60";
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    isGameActive = false;
+                    document.getElementById('message').textContent = "Time's up! Try again or Skip.";
+                    document.getElementById('message').style.color = "red";
+                }
+            }, 1000);
+        }
+
+        function nextLevel() {
+            loadLevel(currentLevel + 1);
+        }
+
+        function skipLevel() {
+            clearInterval(timerInterval);
+            nextLevel();
+        }
+
+        function showEndScreen() {
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('end-screen').classList.remove('hidden');
+        }
+
+    </script>
+</body>
+
+</html>

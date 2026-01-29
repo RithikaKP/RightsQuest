@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RightsQuest - Rights Sorter</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .game-area {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .zone {
+            width: 40%;
+            min-height: 200px;
+            border: 3px dashed #ccc;
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .zone.good {
+            border-color: #4caf50;
+            background-color: #e8f5e9;
+        }
+
+        .zone.bad {
+            border-color: #f44336;
+            background-color: #ffebee;
+        }
+
+        .draggable {
+            background: white;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: grab;
+            font-size: 0.9em;
+        }
+
+        .draggable.correct {
+            border: 2px solid #4caf50;
+        }
+
+        .draggable.wrong {
+            border: 2px solid #f44336;
+        }
+
+        .source-zone {
+            width: 90%;
+            min-height: 100px;
+            margin: 20px auto;
+            border: 2px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <h1>Rights Sorter</h1>
+        <p>Drag the cards to the correct box: Respects Rights vs Violates Rights</p>
+    </header>
+
+    <div style="text-align:center; margin:10px;">
+        <button onclick="location.href='games.html'" class="btn">Back to Games</button>
+        <button onclick="resetGame()" class="btn">Reset</button>
+    </div>
+
+    <div class="game-area">
+        <div class="zone good" ondrop="drop(event, 'good')" ondragover="allowDrop(event)">
+            <h3><i class="fas fa-check-circle"></i> Respects Rights</h3>
+        </div>
+        <div class="zone bad" ondrop="drop(event, 'bad')" ondragover="allowDrop(event)">
+            <h3><i class="fas fa-times-circle"></i> Violates Rights</h3>
+        </div>
+    </div>
+
+    <div class="source-zone" id="sourceZone" ondrop="drop(event, 'source')" ondragover="allowDrop(event)">
+        <!-- Cards will be injected here -->
+    </div>
+
+    <script>
+        const scenarios = [
+            { id: '1', text: "Going to school every day", type: 'good' },
+            { id: '2', text: "Being bullied at the park", type: 'bad' },
+            { id: '3', text: "Visiting a doctor when sick", type: 'good' },
+            { id: '4', text: "Someone reading your diary", type: 'bad' },
+            { id: '5', text: "Sharing your opinion freely", type: 'good' },
+            { id: '6', text: "Not allowed to play with friends", type: 'bad' }
+        ];
+
+        function resetGame() {
+            const source = document.getElementById('sourceZone');
+            source.innerHTML = '';
+            document.querySelectorAll('.zone .draggable').forEach(el => el.remove());
+
+            scenarios.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'draggable';
+                el.draggable = true;
+                el.id = item.id;
+                el.dataset.type = item.type;
+                el.textContent = item.text;
+                el.ondragstart = drag;
+                source.appendChild(el);
+            });
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function drop(ev, targetZoneType) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const el = document.getElementById(data);
+
+            if (targetZoneType === 'source') {
+                return; // Don't allow moving back for now to keep it simple
+            }
+
+            // Check if match is correct
+            if (el.dataset.type === targetZoneType) {
+                el.classList.add('correct');
+                el.classList.remove('wrong');
+                // Append to the drop zone
+                if (ev.target.classList.contains('zone')) {
+                    ev.target.appendChild(el);
+                } else if (ev.target.parentElement.classList.contains('zone')) {
+                    ev.target.parentElement.appendChild(el);
+                }
+            } else {
+                alert("Oops! Try again. Think about if this respects or violates a child's rights.");
+            }
+        }
+
+        resetGame();
+    </script>
+
+</body>
+
+</html>

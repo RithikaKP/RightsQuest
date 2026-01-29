@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RightsQuest - Lesson</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header class="header">
+        <h1 id="lesson-title">Lesson Title</h1>
+        <p id="lesson-description">Lesson description goes here.</p>
+    </header>
+
+    <!-- Lesson Content -->
+    <section class="module-content" style="padding:20px; max-width:800px; margin:auto;">
+        <img id="lesson-image" src="https://via.placeholder.com/600x300" alt="Lesson Image"
+             style="width:100%; max-width:200px; display:block; margin:20px auto; border-radius:10px;">
+        <p id="lesson-text" style="font-size:16px; line-height:1.5;"></p>
+    </section>
+
+    <!-- Navigation Buttons -->
+    <div style="text-align:center; margin:30px;">
+        <button onclick="location.href='module.html'" class="btn">Back to Modules</button>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 RightsQuest. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Get query parameter from URL
+        const params = new URLSearchParams(window.location.search);
+        const module = params.get('module');
+
+        const lessonTitle = document.getElementById('lesson-title');
+        const lessonDescription = document.getElementById('lesson-description');
+        const lessonText = document.getElementById('lesson-text');
+        const lessonImage = document.getElementById('lesson-image');
+
+        const modules = {
+            education: {
+                title: "Right to Education",
+                description: "Every child has the right to learn and grow through education.",
+                text: "Education is a fundamental right. It helps you gain knowledge, skills, and confidence to shape your future. Schools provide a safe space where every child can explore and discover new things.",
+                image: "education2.jpg"
+            },
+            play: {
+                title: "Right to Play",
+                description: "Playing is essential for a child's growth and happiness.",
+                text: "Games and fun activities help children develop physically, mentally, and socially. Playing with friends and exploring new games allows children to learn teamwork, creativity, and problem-solving.",
+                image: "play.jpg"
+            },
+            privacy: {
+                title: "Right to Privacy",
+                description: "Your personal space and information should always be respected.",
+                text: "Privacy is important for every child. You have the right to keep your belongings, messages, and personal space safe. Adults and peers should respect your private life.",
+                image: "privacy1.jpg"
+            },
+            expression: {
+                title: "Right to Expression",
+                description: "Every child has a voice to share thoughts and ideas.",
+                text: "You can express your opinions, feelings, and creativity. Whether through speaking, writing, art, or music, expressing yourself helps you communicate and contribute to your community.",
+                image: "expression.jpg"
+            },
+            health: {
+                title: "Right to Health",
+                description: "Being healthy is a right for every child.",
+                text: "Good health is essential for learning and growing. Children should have access to clean water, nutritious food, and medical care. Staying active and safe helps your body and mind stay strong.",
+                image: "health.jpg"
+            }
+        };
+
+    
+        if (module && modules[module]) {
+            lessonTitle.textContent = modules[module].title;
+            lessonDescription.textContent = modules[module].description;
+            lessonText.textContent = modules[module].text;
+            lessonImage.src = modules[module].image;
+        } else {
+            lessonTitle.textContent = "Module Not Found";
+            lessonDescription.textContent = "";
+            lessonText.textContent = "Please go back and select a valid module.";
+            lessonImage.style.display = "none";
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,295 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #fff5f8;
+    color: #333;
+    font-size: 28px;
+    /* Ultra huge base font */
+    line-height: 1.8;
+}
+
+.header {
+    background-color: #ff69b4;
+    color: white;
+    text-align: center;
+    text-align: center;
+    padding: 100px 20px;
+    animation: fadeIn 1s ease-in-out;
+}
+
+.header h1 {
+    margin: 0 0 20px 0;
+    font-weight: 800;
+    font-size: 7em;
+    /* Enormous header */
+    animation: slideDown 1s ease;
+}
+
+.header p {
+    font-weight: 500;
+    font-size: 1.8em;
+    /* Massive subtitle */
+    margin: 20px 0;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.btn {
+    display: inline-block;
+    margin-top: 40px;
+    padding: 20px 60px;
+    font-size: 1.5em;
+    background-color: white;
+    /* Fix visibility */
+    color: #ff69b4;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 25px;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background-color: #ffe4ee;
+    transform: scale(1.05);
+}
+
+.cards-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 150px;
+    padding: 60px 40px;
+    max-width: 95%;
+    /* Use full width */
+    margin: 0 auto;
+    /* Try to keep in one line if possible, but wrap if screen is too small */
+    flex-wrap: wrap;
+}
+
+/* Module Detail Page Styles */
+.module-content {
+    padding: 50px !important;
+    max-width: 1400px !important;
+    margin: 0 auto !important;
+    text-align: center;
+}
+
+.module-content img {
+    width: 60%;
+    max-width: 800px !important;
+    display: block;
+    margin: 40px auto !important;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.module-content p {
+    font-size: 2em !important;
+    /* Huge text */
+    line-height: 1.8 !important;
+    color: #444 !important;
+    text-align: left;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.card-link {
+    text-decoration: none;
+    color: inherit;
+    display: inline-block;
+    flex-shrink: 0;
+    flex-shrink: 0;
+    width: 750px;
+    margin: 40px;
+}
+
+.card {
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    padding: 60px;
+    padding: 60px;
+    width: 750px;
+    /* Ultra wide cards */
+    height: 750px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+    animation: fadeInUp 0.8s ease forwards;
+    opacity: 0;
+}
+
+.card i {
+    font-size: 5.5em;
+    /* Huge icons */
+    color: #ff4081;
+    margin-bottom: 20px;
+    transition: transform 0.3s;
+}
+
+.card h3 {
+    margin: 25px 0;
+    font-weight: 700;
+    font-size: 2em;
+}
+
+.card p {
+    font-weight: 400;
+    font-size: 1.2em;
+}
+
+.card:hover {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.card:hover i {
+    transform: scale(1.2);
+}
+
+h2 {
+    text-align: center;
+    margin-top: 50px;
+    font-size: 3em;
+}
+
+footer {
+    display: none !important;
+    /* Hide footer as requested */
+}
+
+/* Footer hidden globally */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card-link:nth-child(1) .card {
+    animation-delay: 0.2s;
+}
+
+
+/* --- QUIZ & LEVEL SELECTIONS OVERRIDES --- */
+
+/* Level Selection Cards */
+.levels-container {
+    max-width: 1600px !important;
+    gap: 50px !important;
+    justify-content: center !important;
+    padding: 50px !important;
+}
+
+.level-card {
+    width: 350px !important;
+    padding: 60px !important;
+    border-radius: 20px !important;
+    margin: 20px !important;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
+}
+
+.level-card h3 {
+    font-size: 2.5em !important;
+    margin-bottom: 20px !important;
+}
+
+.level-card p {
+    font-size: 1.5em !important;
+}
+
+/* Actual Quiz Styles */
+.quiz-container {
+    max-width: 1200px !important;
+    padding: 60px !important;
+    margin-top: 50px !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
+}
+
+.question {
+    font-size: 2.8em !important;
+    /* Huge Question Text */
+    font-weight: 700 !important;
+    color: #d81b60 !important;
+    margin-bottom: 40px !important;
+    line-height: 1.4 !important;
+}
+
+.options label {
+    font-size: 2em !important;
+    /* Huge Options */
+    padding: 20px 30px !important;
+    margin: 20px 0 !important;
+    border: 3px solid #ddd !important;
+    border-radius: 15px !important;
+    background-color: #f9f9f9;
+    color: #333;
+}
+
+.options input[type="radio"] {
+    transform: scale(2.5);
+    /* Big radio button */
+    margin-right: 20px !important;
+}
+
+/* Topic Selection (quiz.html) */
+.topics-container {
+    max-width: 1600px !important;
+    gap: 50px !important;
+}
+
+.topic-card {
+    width: 400px !important;
+    min-height: 300px !important;
+    padding: 50px !important;
+}
+
+.topic-card h3 {
+    font-size: 2.5em !important;
+}
+
+
+.card-link:nth-child(3) .card {
+    animation-delay: 0.6s;
+}
+
+.card-link:nth-child(4) .card {
+    animation-delay: 0.8s;
+}

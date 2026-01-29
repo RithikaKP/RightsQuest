@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Quiz Levels</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .levels-container {
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: center;
+            margin: 200px auto 50px;
+            max-width: 100%;
+            gap: 150px;
+            overflow-x: auto;
+            padding-bottom: 20px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .levels-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .level-card {
+            background-color: #fff;
+            width: 700px;
+            min-height: 400px;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            margin: 0 40px;
+            padding-top: 80px;
+        }
+
+        .level-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .level-card h3 {
+            color: #d81b60;
+            font-weight: 600;
+            font-size: 4em;
+            margin: 0 0 20px 0;
+        }
+
+        .level-card p {
+            font-size: 2em;
+            margin-top: 10px;
+        }
+
+        .header h1 {
+            font-size: 5em;
+            margin: 0;
+        }
+
+        .header p {
+            font-size: 2em;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <h1>Right to Privacy - Choose Level</h1>
+        <p>Select a level to start the quiz!</p>
+    </header>
+
+    <div class="levels-container">
+        <div class="level-card" onclick="location.href='privacy.easy.html'">
+            <h3>Easy</h3>
+            <p>Start with basic questions</p>
+        </div>
+        <div class="level-card" onclick="location.href='privacy.intermediate.html'">
+            <h3>Intermediate</h3>
+            <p>Test your understanding</p>
+        </div>
+        <div class="level-card" onclick="location.href='privacy.hard.html'">
+            <h3>Hard</h3>
+            <p>Challenge yourself with tough questions</p>
+        </div>
+    </div>
+
+    <!-- Footer removed as requested -->
+
+</body>
+
+</html>

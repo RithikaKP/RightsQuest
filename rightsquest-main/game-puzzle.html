@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RightsQuest - Puzzle Reveal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .puzzle-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+            border: 5px solid #d81b60;
+        }
+
+        .hidden-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .cover-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+        }
+
+        .cover-tile {
+            background-color: #ff69b4;
+            border: 1px solid white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.5em;
+            cursor: default;
+        }
+
+        .cover-tile.revealed {
+            background-color: transparent;
+            border: none;
+            color: transparent;
+        }
+
+        .question-area {
+            max-width: 500px;
+            margin: 20px auto;
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .options button {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+            background: #f9f9f9;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .options button:hover {
+            background: #e3f2fd;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <h1>Puzzle Reveal</h1>
+        <p>Answer questions to reveal the secret picture!</p>
+    </header>
+
+    <div style="text-align:center; margin:10px;">
+        <button onclick="location.href='games.html'" class="btn">Back to Games</button>
+        <button onclick="location.reload()" class="btn">Restart</button>
+    </div>
+
+    <div class="puzzle-container">
+        <img src="play.jpg" alt="Secret Rights Image" class="hidden-image">
+        <div class="cover-grid" id="coverGrid">
+            <!-- 9 tiles for 3x3 grid -->
+            <div class="cover-tile" id="tile-0">?</div>
+            <div class="cover-tile" id="tile-1">?</div>
+            <div class="cover-tile" id="tile-2">?</div>
+            <div class="cover-tile" id="tile-3">?</div>
+            <div class="cover-tile" id="tile-4">?</div>
+            <div class="cover-tile" id="tile-5">?</div>
+            <div class="cover-tile" id="tile-6">?</div>
+            <div class="cover-tile" id="tile-7">?</div>
+            <div class="cover-tile" id="tile-8">?</div>
+        </div>
+    </div>
+
+    <div class="question-area">
+        <h3 id="questionText">Question will appear here...</h3>
+        <div class="options" id="optionsContainer">
+            <!-- Options injected here -->
+        </div>
+        <p id="feedback" style="font-weight:600; min-height:24px;"></p>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "What is the right to education?", options: ["Going to school", "Playing games", "Sleeping late"], answer: 0 },
+            { q: "Who should respect your privacy?", options: ["Only strangers", "Everyone, including adults", "No one"], answer: 1 },
+            { q: "What should you eat for good health?", options: ["Candy only", "Nutritious food", "Sand"], answer: 1 },
+            { q: "If you feel sad, you have the right to...", options: ["Hide it forever", "Express your feelings", "Stop talking"], answer: 1 },
+            { q: "Every child has the right to...", options: ["Work all day", "Play and rest", "Drive a car"], answer: 1 },
+            { q: "Who protects children's rights?", options: ["Governments and Adults", "Aliens", "Pets"], answer: 0 },
+            { q: "Is clean water a right?", options: ["No", "Yes", "Maybe"], answer: 1 },
+            { q: "Can you share your opinion?", options: ["Yes, freely", "No, never", "Only if rich"], answer: 0 },
+            { q: "School helps you...", options: ["Learn and grow", "Forget things", "Sleep"], answer: 0 }
+        ];
+
+        let currentQuestion = 0;
+        let revealedTiles = 0;
+
+        function loadQuestion() {
+            if (currentQuestion >= questions.length) {
+                document.getElementById('questionText').textContent = "You revealed the picture! It's the Right to Play!";
+                document.getElementById('optionsContainer').innerHTML = "<p>Great job!</p>";
+                document.getElementById('feedback').textContent = "";
+                return;
+            }
+
+            const q = questions[currentQuestion];
+            document.getElementById('questionText').textContent = q.q;
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(index, q.answer);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, correct) {
+            const feedback = document.getElementById('feedback');
+            if (selected === correct) {
+                feedback.textContent = "Correct! Revealing a tile...";
+                feedback.style.color = "green";
+                revealTile();
+                currentQuestion++;
+                setTimeout(loadQuestion, 1000);
+            } else {
+                feedback.textContent = "Oops! Try again.";
+                feedback.style.color = "red";
+            }
+        }
+
+        function revealTile() {
+            const tile = document.getElementById(`tile-${revealedTiles}`);
+            if (tile) {
+                tile.classList.add('revealed');
+                revealedTiles++;
+            }
+        }
+
+        loadQuestion();
+    </script>
+
+</body>
+
+</html>
