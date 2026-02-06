@@ -1,5 +1,10 @@
 # RightsQuest
 
+## 🌐 Live Demo
+
+🔗 **[View Live Demo →](https://rights-quest-rho.vercel.app/)**
+
+---
 **RightsQuest** is an interactive educational web platform designed to teach children about their fundamental human rights in a fun and engaging way.
 
 ## 🌟 Project Overview
